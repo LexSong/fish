@@ -16,9 +16,9 @@ function fzf-command-names
     # The Windows folders that hold scripts, known by name.
     set -l scripts $msys2_folders/* \
         ~/windows-setup/bin/* \
-        ~/scoop/shims/* \
+        ~/scoop/apps/nodejs/current/bin/* \
         ~/scoop/apps/nodejs/current/* \
-        ~/scoop/apps/nodejs/current/bin/*
+        ~/scoop/shims/*
     set -l dirs */
     begin
         builtin -n | string match -v -- .
