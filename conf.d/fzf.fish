@@ -19,10 +19,15 @@ bind -M insert tab 'fzf-tab --no-multi --bind=tab:accept'
 bind shift-tab fzf-tab
 bind -M insert shift-tab fzf-tab
 
+# alt-c picks from the folders I have visited, instead of walking the current
+# folder. The widget lives in conf.d/dir-history.fish.
+bind alt-c dir-history-widget
+bind -M insert alt-c dir-history-widget
+
 # fzf is a native exe, so MSYS2 rewrites `--walker-root=/d/foo` into `D:/foo`,
-# and the results come back as `D:/foo/...`. fish's cd rejects that form. These
-# two widgets are copied from fzf 0.74.5. Both add the `cygpath -u` that turns
-# results back into `/d/foo/...`. fzf-file-widget also handles a `name=` word.
+# and the results come back as `D:/foo/...`. fish's cd rejects that form. This
+# widget is copied from fzf 0.74.5. It adds the `cygpath -u` that turns results
+# back into `/d/foo/...`, and it also handles a `name=` word.
 #
 # We keep fzf's walker and convert only the results. A custom lister in
 # FZF_CTRL_T_COMMAND would not help. MSYS2 `find` gives `/d/...` paths, but it
@@ -68,27 +73,6 @@ function fzf-file-widget -d "List files and folders"
     test -n "$result"
     and set -f result (cygpath -u -- $result)
     and commandline -rt -- (string join -- ' ' $prefix(string escape -n -- $result))' '
-
-    commandline -f repaint
-end
-
-function fzf-cd-widget -d "Change directory"
-    set -l commandline (__fzf_parse_commandline)
-    set -lx dir $commandline[1]
-    set -l fzf_query $commandline[2]
-    set -l prefix $commandline[3]
-
-    set -lx FZF_DEFAULT_OPTS (__fzf_defaults \
-        "--reverse --walker=dir,follow,hidden --scheme=path" \
-        "$FZF_ALT_C_OPTS --no-multi --print0")
-
-    set -lx FZF_DEFAULT_OPTS_FILE
-    set -lx FZF_DEFAULT_COMMAND "$FZF_ALT_C_COMMAND"
-
-    if set -l result (eval (__fzfcmd) --query=$fzf_query --walker-root=$dir | string split0)
-        cd -- (cygpath -u -- $result)
-        commandline -rt -- $prefix
-    end
 
     commandline -f repaint
 end
