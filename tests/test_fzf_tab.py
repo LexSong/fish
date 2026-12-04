@@ -166,6 +166,7 @@ def test_new_tab_offers_all_that_the_old_tab_offered(line):
         # fish returns only commit, config and count-objects for `git co`.
         ("git co", "checkout"),
         ("git chk", "checkout"),
+        ("git ck", "checkout"),
     ],
 )
 def test_new_tab_offers_what_the_old_tab_hid(line, name):
@@ -176,7 +177,6 @@ def test_new_tab_offers_what_the_old_tab_hid(line, name):
 @pytest.mark.parametrize(
     ("line", "best"),
     [
-        ("git ck", "checkout"),
         ("git checkout ma", "main"),
         ("git log --ab", "--abbrev"),
         ("ls conf.d/fz", "conf.d/fzf.fish"),
