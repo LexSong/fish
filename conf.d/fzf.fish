@@ -29,6 +29,13 @@ bind -M insert shift-tab fzf-tab
 # is slow, because MSYS2 emulates POSIX file metadata on every file. `fd` is a
 # native exe too, so it also returns `D:/...` paths.
 function fzf-file-widget -d "List files and folders"
+    # cd takes only a folder, so for the word right after `cd` the walker skips
+    # files.
+    set -l walker file,dir
+    set -l words (commandline-words)
+    test "$words[1..-2]" = cd
+    and set walker dir
+
     # fzf's parser takes a prefix only from an option (`--file=`). So for
     # `project=al` it searches for the whole word and finds nothing. We hide
     # `project=` from the parser, and then pass it on as the prefix.
@@ -45,7 +52,7 @@ function fzf-file-widget -d "List files and folders"
     set -l prefix $commandline[3]
 
     set -lx FZF_DEFAULT_OPTS (__fzf_defaults \
-        "--reverse --walker=file,dir,follow,hidden --scheme=path" \
+        "--reverse --walker=$walker,follow,hidden --scheme=path" \
         "--multi $FZF_CTRL_T_OPTS --print0")
 
     set -lx FZF_DEFAULT_OPTS_FILE
