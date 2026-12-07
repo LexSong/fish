@@ -2,7 +2,7 @@ function update-all --description 'Update everything: topgrade, plus what it can
     # scoop runs under pwsh, which is itself a scoop app, so it can't update pwsh.
     powershell.exe -noprofile -ex unrestricted -command 'scoop.ps1 update pwsh'
     scoop update topgrade
-    topgrade --no-self-update --disable system microsoft_store powershell vim
+    topgrade --disable self_update system microsoft_store powershell vim
 
     # topgrade has no MSYS2 step (its `dkp_pacman` is devkitPro's, not ours), and
     # topgrade.exe is a scoop Windows binary that never sees MSYS2's pacman — so
