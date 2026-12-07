@@ -20,9 +20,14 @@ function dir-history-widget -d "Change to a directory from the directory history
         test -d $dir; and set -a dirs $dir
     end
 
+    # fzf shows $HOME as ~, as the prompt does. cd does not expand a ~ that
+    # comes from a variable, so we put $HOME back before the cd.
+    set -l home (string escape --style=regex -- $HOME)
+    set dirs (string replace -r "^$home(?=/|\$)" '~' -- $dirs)
+
     set -lx FZF_DEFAULT_OPTS (__fzf_defaults "--reverse --scheme=path --tiebreak=index" --no-multi)
     if set -l result (printf '%s\n' $dirs | fzf --query=(commandline -t))
-        cd -- $result
+        cd -- (string replace -r '^~' $HOME -- $result)
         commandline -rt ''
     end
 
