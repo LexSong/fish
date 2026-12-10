@@ -1,10 +1,4 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["pytest"]
-# ///
 """Test what Tab offers in a `just` command, with no console and no picker.
-
-Run: uv run tests/test_just_completion.py
 
 Each test states one thing that our code does: completions/just.fish or
 commandline-words. We do not test what just or fish do on their own, because
@@ -17,11 +11,13 @@ they may change that. The tests run in a temporary folder that holds:
 the same list to fzf.
 """
 
-import sys
 from pathlib import Path
 
 import pytest
-from fish_session import FishSession, convert_to_msys2_path, quote
+
+from fish_session import FishSession
+from fish_session import convert_to_msys2_path
+from fish_session import quote
 
 JUSTFILE = """\
 project := "alpha"
@@ -94,7 +90,3 @@ def test_variable_override_offers_paths(fish, folder):
 def test_commandline_words(fish, folder, line, expected):
     """commandline-words prints the words up to the cursor, one per line."""
     assert run(fish, folder, line, PRINT_WORDS) == expected
-
-
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

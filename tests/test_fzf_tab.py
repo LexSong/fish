@@ -1,20 +1,14 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["pytest"]
-# ///
 """Test what Tab decides and offers, with no console and no picker.
-
-Run: uv run tests/test_fzf_tab.py
 
 `commandline --input` reads a line without a console, and `fzf --filter` prints
 its matches without a picker. The reference for what Tab must offer is the old
 Tab, which is `complete -C LINE`. These tests do not touch the real command line.
 """
 
-import sys
-
 import pytest
-from fish_session import FishSession, quote
+
+from fish_session import FishSession
+from fish_session import quote
 
 READ_LINE = r"""
 set -l words (commandline-words --input=$line)
@@ -182,7 +176,3 @@ def test_new_tab_offers_what_the_old_tab_hid(fish, line, name):
 def test_best_match_comes_first(fish, line, best):
     _, new = offered(fish, line)
     assert new[0] == best
-
-
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
