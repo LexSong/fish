@@ -52,3 +52,14 @@ values almost never change, such as subcommand names.
 A slow completion is better than a broken one. We fix a completion here when
 it is broken, or when I find it slow enough to be worth fixing. I judge that by
 feel, case by case, so ask first.
+
+## Tests
+
+`tests/` is its own uv project, so run the tests from that folder:
+
+- All tests: `uv run pytest`. They take ~26s.
+- One file: `uv run pytest test_fzf_tab.py`.
+
+The tests run in the real login fish, with this machine's PATH and this
+config. So a failure can come from a change on the machine, not only from a
+change in this repo.
