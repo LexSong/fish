@@ -25,6 +25,9 @@ function fzf-command-names
         functions -n
         printf '%s\n' $exes
         path filter -fx -- (string match -rv -- '\.[^/]*$' $scripts)
-    end | string replace -r '.*/' '' | string replace -ri '\.exe$' '' | path sort -u | string escape -n
+    end | string replace -r '.*/' '' | string replace -ri '\.exe$' '' |
+        # WindowsApps holds this alias, and the file it points to does not exist.
+        string match -v -- ShellMcpServers.Packaging |
+        path sort -u | string escape -n
     string escape -n -- $dirs
 end
