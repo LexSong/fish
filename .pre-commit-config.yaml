@@ -1,0 +1,25 @@
+# My personal repos use `local`/`system` hooks: they run the formatters on PATH,
+# the same ones conform.nvim runs, and I keep those at the latest version. So if
+# a commit reformats code nobody touched, suspect a formatter update first.
+repos:
+  - repo: local
+    hooks:
+      # Same args as conform.nvim's ruff_organize_imports, so the nvim keymap
+      # and this rewrite a file identically.
+      - id: ruff-organize-imports
+        name: ruff organize imports
+        entry: ruff check --fix --force-exclude --select=I001
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: taplo-format
+        name: taplo format
+        entry: taplo format
+        language: system
+        types: [toml]
