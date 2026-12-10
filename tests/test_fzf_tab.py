@@ -14,12 +14,9 @@ Tab, which is `complete -C LINE`. These tests do not touch the real command line
 import sys
 
 import pytest
-from test_fzf_command_names import login_fish
+from fish_session import FishSession, quote
 
-# fish checks each variable's value for a folder, and on this Claude Code named
-# pipe that check takes 30s. The variable exists only under Claude Code.
 READ_LINE = r"""
-set -e CLAUDE_CODE_MESSAGING_SOCKET
 set -l words (commandline-words --input=$line)
 set -l word $words[-1]
 set -l before $words[1..-2]
@@ -45,14 +42,13 @@ true
 """
 
 
-def run(line: str, body: str) -> list[str]:
-    quoted = line.replace("\\", "\\\\").replace("'", "\\'")
-    return login_fish(f"set -l line '{quoted}'" + READ_LINE + body)
+def run(fish: FishSession, line: str, body: str) -> list[str]:
+    return fish.run(f"set -l line {quote(line)}" + READ_LINE + body)
 
 
-def offered(line: str) -> tuple[list[str], list[str]]:
+def offered(fish: FishSession, line: str) -> tuple[list[str], list[str]]:
     """Return what the old Tab offers and what the new Tab offers, best first."""
-    output = run(line, PRINT_OLD_AND_NEW)
+    output = run(fish, line, PRINT_OLD_AND_NEW)
     marker = output.index("---")
     return output[:marker], output[marker + 1 :]
 
@@ -105,8 +101,8 @@ def offered(line: str) -> tuple[list[str], list[str]]:
         ("not time gi", ("complete", "", "gi")),
     ],
 )
-def test_plan(line, expected):
-    assert tuple(run(line, PRINT_PLAN)) == expected
+def test_plan(fish, line, expected):
+    assert tuple(run(fish, line, PRINT_PLAN)) == expected
 
 
 @pytest.mark.parametrize(
@@ -155,8 +151,8 @@ def test_plan(line, expected):
         "./",
     ],
 )
-def test_new_tab_offers_all_that_the_old_tab_offered(line):
-    old, new = offered(line)
+def test_new_tab_offers_all_that_the_old_tab_offered(fish, line):
+    old, new = offered(fish, line)
     assert set(old) - set(new) == set()
 
 
@@ -169,8 +165,8 @@ def test_new_tab_offers_all_that_the_old_tab_offered(line):
         ("git ck", "checkout"),
     ],
 )
-def test_new_tab_offers_what_the_old_tab_hid(line, name):
-    _, new = offered(line)
+def test_new_tab_offers_what_the_old_tab_hid(fish, line, name):
+    _, new = offered(fish, line)
     assert name in new
 
 
@@ -183,8 +179,8 @@ def test_new_tab_offers_what_the_old_tab_hid(line, name):
         ("git-filter-rep", "git-filter-repo"),
     ],
 )
-def test_best_match_comes_first(line, best):
-    _, new = offered(line)
+def test_best_match_comes_first(fish, line, best):
+    _, new = offered(fish, line)
     assert new[0] == best
 
 
