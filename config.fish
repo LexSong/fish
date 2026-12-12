@@ -6,3 +6,8 @@ set -gx LANG en_US.UTF-8
 # Neovim 0.13 fails on that duplicate key. So we erase (`set -e`) the lowercase
 # copies. The runtime converts /tmp to a Windows path for a native exe.
 set -e temp tmp
+
+# Abbreviations for the commands I type most.
+abbr -a g git
+abbr -a j just
+abbr -a v nvim
