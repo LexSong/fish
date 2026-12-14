@@ -1,11 +1,9 @@
-function gpu-limit --description 'Show the NVIDIA GPU power limit, or set it to the given wattage'
+function gpu-limit --description 'Set the NVIDIA GPU power limit to the given wattage, or to the 600W maximum'
+    set -q argv[1]
+    or set argv 600
+
     # nvidia-smi reports the limit as e.g. `450.00`.
     set -l current (nvidia-smi --query-gpu=power.limit --format=csv,noheader,nounits | string trim)
-
-    if not set -q argv[1]
-        printf 'Power limit is %.2fW\n' $current
-        return
-    end
 
     # `-pl` takes a whole number, so compare against the rounded limit.
     set -l current_int (math "round($current)")
