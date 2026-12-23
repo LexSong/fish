@@ -1,4 +1,4 @@
-function gpu-limit --description 'Set the NVIDIA GPU power limit to the given wattage, or to the 600W maximum'
+function gpu-power --description 'Set the NVIDIA GPU power limit to the given wattage, or to the 600W maximum'
     set -q argv[1]
     or set argv 600
 
